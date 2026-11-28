@@ -187,7 +187,8 @@ def priority(
         "temporary_worker": w["temporary_worker"] * mentions_temporary_worker(report.narrative),
         "specific_standard": w["specific_standard"] * has_specific_standard,
         "common_in_industry": w["common_in_industry"] * max(0.0, min(1.0, industry_share)),
-        # An emphasis program whose scope we have not read from the directive: a factor, not a rule.
+        # A possible emphasis program (scope not read from its directive, or read but leaving the
+        # report uncertain): a factor, not a rule.
         "possible_emphasis_program": w["possible_emphasis_program"] * possible_emphasis,
     }
     parts = {k: float(v) for k, v in parts.items() if v}

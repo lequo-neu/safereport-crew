@@ -29,7 +29,7 @@ Phases 0 to 3 are built, tested and on `main` (see the [README](../README.md)):
 * 307 tests pass offline, with no data and no API key.
 * Measured on the answer key: the right section in the top 3 rises from 41.2% (no model) to 60.8%
   with GPT 5 nano terms and 70.6% with Claude terms; the experiment cost $0.14 of the $1.50 cap.
-* The Texas week (17 to 23 November 2025): 31 reports, 8 Category 1, 20 inspections and 11 RRI
+* The Texas week (17 to 23 November 2025): 31 reports, 9 Category 1, 20 inspections and 11 RRI
   letters for 40 inspector days; 20 reports take a model branch; the critic corrects 12 standards.
 * Two review rounds on 19 and 20 November fixed the Ask page type, the Director's moves, the
   approval summary, inspector day checks, the critic's redrafts, the employer matches panel, the
@@ -69,9 +69,10 @@ pull requests never edit the same table.
 ### Hamad
 
 **B1. Review the triage logic and the app.**
-* Open each of the 8 Category 1 reports of the Texas week in the case inspector and check its
+* Open each of the 9 Category 1 reports of the Texas week in the case inspector and check its
   trigger against [OSHA's 2016 memo](https://www.osha.gov/memos/2016-03-04/revised-interim-enforcement-procedures-reporting-requirements-under-29-cfr-190439).
-  Check 20251111409 (dirt and rock fell on a worker), which is now Category 2.
+  Check 20251111409 (dirt and rock fell on a worker), Category 2 at the time of this check and
+  Category 1 since the trenching program was read (#27).
 * Agree with Khoa on the weights and inspector days in `config/triage.toml` and write the reason
   for each next to it.
 * Walk the README tour with all four roles on a laptop and at phone width. Try every move of the
@@ -211,5 +212,4 @@ Kevin reviews S1 to S3 and S5 and checks S4 with you.
 
 ## If time runs short
 
-#26 and #27 are optional and the first to be dropped, although their pull requests are open (#47
-and #48). B2, B3, B6 and B7 stay: they are the evidence that the project goes beyond the baseline.
+#26 and #27 are optional and the first to be dropped. B2, B3, B6 and B7 stay: they are the evidence that the project goes beyond the baseline.
