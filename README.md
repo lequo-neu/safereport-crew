@@ -5,7 +5,7 @@ whether to send an inspector or a letter, and helps a plant learn from injuries 
 
 Final project for IE5374 Applied Generative AI, by **Seven Team-5374**: Quoc Hung Le (Kevin),
 Hamad Al Sulaimi, Khoa Tran. Phases 0 to 3 of 4 are built; phase 4 has the Basic checks B1 to
-B7 and the prevention plan; 479 tests pass offline.
+B8 and the prevention plan; 558 tests pass in the full local offline suite.
 
 | If you want to | Go to |
 |---|---|
@@ -464,6 +464,51 @@ discussion, frozen before any model run; 35 have a specific standard). Right sec
 * B7 cost about $0.12; the team has spent about $0.26 of the $1.50 cap. Labels, terms and results
   in `data/labels/router_slice.csv` and `eval/results/router_slice.json`.
 
+**Router cost and accuracy comparison** (B8, #9; PR #45).
+
+The retrospective replay uses the same 50 reports as B7,
+with 35 eligible reference standards and 15 excluded reports.
+
+| Method | Strict Hit@3 | 95% Wilson interval | Historical cost |
+|---|---:|---:|---:|
+| Offline hybrid | 12/35 (34.3%) | 20.8% to 50.8% | $0.000000 |
+| GPT 5 nano | 17/35 (48.6%) | 33.0% to 64.4% | $0.033275 |
+| Claude Sonnet 5.5 | 22/35 (62.9%) | 46.3% to 76.8% | $0.061832 |
+| Router replay | 22/35 (62.9%) | 46.3% to 76.8% | $0.061832 |
+
+All four configured backends were registered offline.
+The production router was exercised with 16 synthetic
+signal combinations under each of the lowest-cost and
+best-quality modes. All 32 retrieval decisions chose
+Claude using measured accuracy rather than priors.
+
+None of the measured retrieval models clears the
+configured accuracy bars (0.80, 0.88 and 0.95).
+The router therefore matches the best measured model,
+Claude, on both retrieval accuracy and historical cost.
+
+Potential savings on other steps, such as coding and
+writing, still depend on unmeasured priors. The chart
+does not demonstrate an additional retrieval saving
+over Claude or end-to-end decision accuracy.
+
+Gemini and Gemma remain unmeasured and are excluded
+from the chart. The replay uses the same B7 slice
+that supplied its routing measurements, so it is not
+an independent test of router generalization.
+The synthetic routing signals are not observed
+report-level signals.
+
+Source: `eval/results/router_pareto.json`.
+
+Reproduce offline:
+
+```bash
+python scripts/eval_router_pareto.py
+```
+
+No additional inference calls or API costs were incurred.
+
 **The prevention plan** (Advance, #41): for a plastics plant in Texas with $40,000 a year and one
 severe injury a year, the plan funds the lockout program and machine guarding ($37,000), which
 prevents an expected $36,951 to $73,902 of injury cost a year at the low and the high end of the
@@ -517,7 +562,7 @@ config/            models.toml (models, prices, router), triage.toml (weights, d
 data/labels/       the answer key, the three reviewers' files and the Category 1 hand check
 eval/results/      every measured number
 docs/              proposal, labelling guide, related products, open issues, AI use, reviews, Falls for staffing (#30), prevention plan (#41)
-tests/             479 tests, offline, no keys
+tests/             558 tests, offline, no keys
 ```
 
 ## For developers
@@ -559,7 +604,7 @@ per inspection are in [config/triage.toml](config/triage.toml).
 * OSHA's Category 1 rules here do not cover repeat offenders and SVEP (the file has no citation
   history) or local and regional emphasis programs, look for employer history only in the same
   state, and leave imminent danger to a person's flag (B3).
-* Still to come in phase 4: the router on the Pareto chart (B8).
+* B8 is complete: the Admin page includes a separate router cost and accuracy chart based on the frozen B7 slice.
 * The prevention plan's control costs and effects are assumptions, and its injury mix is that of
   reported severe injuries in plants like the user's, not the plant's own.
 

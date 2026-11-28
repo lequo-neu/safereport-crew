@@ -1,7 +1,7 @@
 # Open issues
 
 Updated on 19 November 2026, after the team decisions and the second independent review, and
-on 23 November 2026 with what the Basic stage checks (B1 to B5) found.
+on 23 November 2026 with what the Basic stage checks (B1 to B5) found. Updated on 28 November 2026 with B6 to B8 findings and model lifecycle risks.
 
 ## Decided by the team (19 November 2026)
 
@@ -78,11 +78,21 @@ on 23 November 2026 with what the Basic stage checks (B1 to B5) found.
 10. **Retrieval without a model is weak.** With BM25 and embeddings, the primary section is in the
     top 3 for 41.2% of the 51 cases (95% CI 28.8 to 54.8). With a model's terms it is 60.8% to
     70.6%, so the offline mode is a fallback, not the way to cite standards.
-11. **Model IDs move.** Rechecked on 23 November 2026: OpenAI's deprecations page lists
-    `gpt-5-nano` (snapshot 2025-08-07) for shutdown on 11 December 2026, after the demo, so the ID
-    stays for this project; a later run would move to the replacement OpenAI names there. Google
-    lists `gemini-3.5-flash` as deprecated, with requests routed to 3.6 Flash and no shutdown date.
-    `claude-sonnet-5-5` is current. Recheck once more on the demo day.
+11. **Model IDs move.** Rechecked on 28 November 2026:
+    OpenAI lists `gpt-5-nano` for shutdown on 11 December 2026,
+    one day before the Canvas deadline, and recommends
+    `gpt-6-luna` as its replacement. Google lists
+    `gemini-3.5-flash` as deprecated, with requests forwarded
+    to Gemini 3.6 Flash. The endpoint forwarding does not
+    establish the cause of the earlier server errors.
+    The Claude and local Gemma IDs remain configured.
+    Preserve the historical measured model identities.
+    Any replacement needs separate evaluation and must not
+    inherit another model's measured accuracy.
+    Recheck availability before the demo; the final offline
+    notebook must not depend on live provider access.
+    Sources: [OpenAI](https://developers.openai.com/api/docs/deprecations)
+    and [Google](https://aistudio.google.com/docs/deprecations).
 
 ## Found while building the app (Phase 3)
 
@@ -165,10 +175,54 @@ measured outside the 2025 holdout.
   not change the citation. On the Texas week it flags 4 reports: rope around a capstan, scale off
   a crane load and a beam on a forklift are right; a worker who jumped off a trailer did fall.
 
-* **Router accuracies.** The router still chooses by the priors in `config/models.toml` (0.90
-  for Claude on retrieval, 0.75 for GPT 5 nano). The live numbers come from the final test set,
-  so routing on them would select models on the test set. Proposal: measure the router's
-  accuracies on reports outside the key (for example a labelled slice of the 2025 holdout), and
-  report the key only as the final score. This is B7 (#8).
+* **False challenges from offline Intake (B6, #7).**
+  All 24 deliberately seeded citation errors triggered
+  their expected rule (95% Wilson interval 86.2 to 100%).
+  However, 4 of 51 reference citations were wrongly
+  challenged (7.8%, 95% Wilson interval 3.1 to 18.5%):
+  two requested an automatic correction and two requested
+  human review. All four originated in incorrect facts
+  extracted by the offline Intake. These are targeted
+  stress tests, not independent estimates of real-world
+  error detection or end-to-end correction accuracy.
+  The answer key was not used to retune the rules.
+  Source: `eval/results/seeded_checks.json`.
+
+* **Router accuracy bars (B7, #8).**
+  Retrieval measurements now take precedence over
+  unmeasured priors for available models. GPT 5 nano
+  achieved 17/35 strict Hit@3 (48.6%, 95% Wilson
+  interval 33.0 to 64.4%), and Claude achieved 22/35
+  (62.9%, 46.3 to 76.8%). Neither reaches the configured
+  bars of 0.80, 0.88 and 0.95. These bars were based on
+  optimistic priors and have not been retuned on B7.
+  The 50-report slice excludes the original answer key;
+  35 reports have an eligible standard.
+  Coding, writing and decision accuracy remain unmeasured
+  priors. Source: `eval/results/router_slice.json`.
+
+* **Gemini reliability and cost accounting (#43).**
+  Gemini 3.5 Flash completed only 10 eligible B7 cases
+  before a server error. Gemini 3.6 Flash completed two
+  before a rate limit. Neither produced a complete
+  comparable accuracy measurement. The final single-case
+  diagnostic returned HTTP 503 and further retries stopped.
+  Historical Gemini pricing and thinking-token accounting
+  remain unresolved. Partial results must not be treated
+  as a measured retrieval accuracy. No further paid B7
+  experiments are planned under this documentation task.
+
+* **Router replay limitations (B8, #9).**
+  All 32 synthetic retrieval selections chose Claude.
+  The router matches Claude's 22/35 strict Hit@3 and
+  historical evaluation cost of $0.061832.
+  This uses the same B7 slice that supplied the measured
+  routing accuracy and is not an independent validation
+  of generalization. The synthetic signals are not observed
+  report-level signals. The replay does not measure
+  provider failures, retries, latency, private mode or
+  end-to-end decision accuracy. No additional retrieval
+  cost saving over Claude is demonstrated.
+  Source: `eval/results/router_pareto.json`.
 
 * **Name of the drafting tool** for the answer key, for `docs/AI_USAGE.md`.

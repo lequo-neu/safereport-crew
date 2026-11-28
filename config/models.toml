@@ -1,7 +1,7 @@
 # Models SafeReport Crew may call, and how the router moves between them.
 #
-# Model IDs were checked on 2026-11-19 against each provider's own model list (see `note`).
-# Check them again before any live run: a retired ID is replaced here, with no code change.
+# Model IDs and lifecycle notices were rechecked on 2026-11-28 (see `note`).
+# Recheck before live runs. Replacements need separate validation; do not transfer measured accuracy.
 # `prices` are US dollars per million tokens (input, output); a model without a confirmed
 # price has none, and its cost is reported as unknown rather than guessed. `context_window`
 # is left out until it is read from the provider's page.
@@ -36,8 +36,8 @@ roles = ["retrieve", "decide"]
 prior = { code = 0.90, retrieve = 0.90, decide = 0.92, write = 0.92 }
 measured = { retrieve = 0.6285714285714286 }
 measured_source = "eval/results/router_slice.json"
-checked_on = "2026-11-19"
-note = "Anthropic's current Sonnet."
+checked_on = "2026-11-28"
+note = "Listed by Anthropic; input/output prices remain $2/$10 per million tokens. https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
 
 [[models]]
 name = "gpt_nano"
@@ -49,8 +49,8 @@ roles = ["code"]
 prior = { code = 0.82, retrieve = 0.75, decide = 0.75, write = 0.80 }
 measured = { retrieve = 0.4857142857142857 }
 measured_source = "eval/results/router_slice.json"
-checked_on = "2026-11-19"
-note = "Listed on OpenAI's model page (snapshot gpt-5-nano-2025-08-07). One third party lists retirement on 2026-12-11; recheck before the demo."
+checked_on = "2026-11-28"
+note = "OpenAI confirms shutdown on 2026-12-11, before the Canvas deadline. Recommended replacement: gpt-6-luna. Historical measurements retain this model ID. https://developers.openai.com/api/docs/deprecations"
 
 [[models]]
 name = "gemini_flash"
@@ -59,8 +59,8 @@ provider = "google"
 model_id = "gemini-3.5-flash"
 roles = ["write"]
 prior = { code = 0.85, retrieve = 0.85, decide = 0.85, write = 0.92 }
-checked_on = "2026-11-19"
-note = "Generally available in Google's docs; one Google page says requests now forward to Gemini 3.6 Flash. No price confirmed."
+checked_on = "2026-11-28"
+note = "Google confirms automatic forwarding to Gemini 3.6 Flash; no endpoint shutdown scheduled. B7 reliability and historical pricing remain unresolved (#43). https://aistudio.google.com/docs/deprecations"
 
 [[models]]
 name = "gemma_local"
@@ -70,5 +70,5 @@ model_id = "google/gemma-4-e4b"
 prices = [0.0, 0.0]
 roles = ["private"]
 prior = { code = 0.75, retrieve = 0.70, decide = 0.70, write = 0.75 }
-checked_on = "2026-11-19"
-note = "On the LM Studio hub; served by LM Studio on this machine."
+checked_on = "2026-11-28"
+note = "Listed on the LM Studio hub. Local runtime availability must be checked on the demo machine. https://lmstudio.ai/models/google/gemma-4-e4b"
