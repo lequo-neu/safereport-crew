@@ -1,6 +1,7 @@
 """Regression tests for the retrospective B7/B8 router comparison."""
 
 from collections import Counter
+from datetime import date, timedelta
 import hashlib
 import io
 import json
@@ -328,12 +329,19 @@ def test_config_metadata_changes_preserve_replay(source_copy, result):
     path = source_copy / CONFIG
     source = path.read_text()
 
-    old = 'checked_on = "2026-11-19"'
-    new = 'checked_on = "2026-11-25"'
+    lines = source.splitlines(keepends=True)
+    changed = 0
 
-    assert old in source
+    for index, line in enumerate(lines):
+        if line.startswith("checked_on = "):
+            current = date.fromisoformat(line.split('"')[1])
+            updated = current + timedelta(days=1)
+            lines[index] = line.replace(current.isoformat(), updated.isoformat(), 1)
+            changed += 1
 
-    path.write_text(source.replace(old, new, 1) + "\n# Metadata-only verification update\n")
+    assert changed > 0
+
+    path.write_text("".join(lines) + "\n# Metadata-only verification update\n")
 
     assert evaluate_router_pareto(source_copy) == result
 

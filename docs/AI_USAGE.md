@@ -377,3 +377,69 @@ repository tests passed. Ruff linting and formatting
 passed, and repeated execution reproduced identical JSON.
 
 No additional model calls or paid inference were required.
+
+### Advance: frozen file integrity (#49, PR #50)
+
+ChatGPT assisted Khoa with the Git checkout validation,
+regression test commands and pull request preparation.
+
+Following Kevin's proposed fix, Khoa added two
+.gitattributes rules to preserve the committed bytes
+under data/labels/ and eval/results/. No frozen labels,
+saved results, hashes or production code were changed.
+
+Khoa compared all 41 protected files against their Git
+blobs in two isolated macOS clones configured with
+core.autocrlf=true. Before the fix, 34 files differed
+from their committed bytes; after the fix, none differed.
+
+Both targeted B6 and B8 regression tests passed in the
+fixed clone. The full local suite passed all 558 tests,
+with Ruff linting and formatting checks also passing.
+
+The GitHub Actions matrix subsequently passed on Ubuntu,
+macOS and Windows with Python 3.12. This is separate from
+the local simulation of Windows checkout behavior.
+
+Validation run:
+https://github.com/lequo-neu/safereport-crew/actions/runs/46183600340
+
+Kevin merged PR #50 into main at 9ad9c15 on
+28 November 2026. No paid model calls were made.
+
+### Documentation consolidation (#19, 28 November 2026)
+
+ChatGPT assisted Khoa with the documentation audit,
+provider documentation research, source-result
+reconciliation and targeted document edits.
+
+The README and proposal now distinguish the original
+answer-key benchmark from the B7 retrieval measurements
+and B8 retrospective replay. Historical evaluation
+results and confidence intervals were preserved.
+
+The B6 false challenges, unmeasured Gemini accuracy,
+optimistic routing bars and B8 evaluation limitations
+were recorded in OPEN_ISSUES.md.
+
+The four model verification dates and provider notes
+were updated. A parsed TOML comparison confirmed that
+operational settings, model IDs, prices, roles, priors,
+measured accuracy and fallback settings were unchanged.
+
+The metadata update exposed a hardcoded verification
+date in the B8 regression test. ChatGPT assisted with
+replacing that fixed date with a one-day advancement
+of the existing dates in the temporary test configuration.
+The original replay equality assertion was preserved.
+
+Khoa verified that all 24 B8 regression tests and all
+8 configuration tests passed after the correction.
+The frozen labels and evaluation files remained unchanged.
+
+The provider checks used published documentation, not
+live API calls. Model retirement and provider forwarding
+were documented without transferring historical measured
+accuracy to replacement models.
+
+No additional paid inference was required.
