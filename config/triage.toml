@@ -39,9 +39,10 @@ temporary_worker = 1.5
 specific_standard = 1.0
 # A hazard common in the industry. Not measured, for the same reason.
 common_in_industry = 1.0        # times the hazard's share of the industry's reports
-# The memo puts emphasis program hazards in Category 1; a program whose scope we have not read
-# only raises the priority. Not measured, for the same reason.
-possible_emphasis_program = 1.0 # a program whose scope we have not read from its directive
+# The memo puts emphasis program hazards in Category 1; a possible program (one whose scope we
+# have not read, or a read one whose scope leaves the report uncertain) only raises the priority.
+# Not measured, for the same reason.
+possible_emphasis_program = 1.0 # scope not read, or read but uncertain for this report
 
 # Inspector days one on site inspection takes, by hazard; any other hazard takes `other`.
 # Assumptions, not measured: the repository holds no inspection lengths (they would need OSHA's

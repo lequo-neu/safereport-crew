@@ -114,7 +114,7 @@ Then go to http://localhost:7860. A five minute tour:
 
 | Step | Do this | You should see |
 |---|---|---|
-| 1 | Keep "Triage officer", Texas, 40 inspector days, click **Load week** | 31 reports, 8 Category 1, 20 inspections and 11 RRI letters, with a reason on each row |
+| 1 | Keep "Triage officer", Texas, 40 inspector days, click **Load week** | 31 reports, 9 Category 1, 20 inspections and 11 RRI letters, with a reason on each row |
 | 2 | Click any row | the case inspector: the story with highlighted words, the checks, the employer's history, the letter as it will be sent |
 | 3 | Pick "Area Director" at the top, move a row in the decision bar, click **Ask for changes** | "Plan updated with N changed rows" and what changed |
 | 4 | Click **Approve**, then **Approve** again | the first click warns that employer matches are still unanswered (a confirmed match can make a report Category 1); the second resumes the run from its saved state and logs the decision |
@@ -417,6 +417,26 @@ confirmed, and 4 of the 5 decided (80%, 38 to 96); on the 13 development additio
 All 3 test reports not labelled yes came in through "scaffold"; the rule was not changed after
 the labels. Rule, labels, examples and limits in [docs/FALLS_STAFFING.md](docs/FALLS_STAFFING.md).
 
+**Warehousing program at postal facilities** (Advance, #26). CPL 03-00-026 lists NAICS 491110 only
+for processing and distribution centers and leaves out post offices and delivery, so the program
+now forces Category 1 for 491110 only when the report names a processing or distribution facility;
+delivery or a retail counter takes it out, and a report that names neither (or both) only raises
+the priority. It forces 41 instead of 1,334 of the 1,548 491110 reports outside the 2025 holdout.
+These are development counts: the words were written after reading those reports, and none of the
+changes are labelled yet. Rule and directive quotes in `data/reference/emphasis_programs.toml`;
+counts in `eval/results/postal_scope.json`.
+
+**Trenching program read from its directive** (Advance, #27). CPL 02-00-161 covers trenching and
+excavation in any industry, so the program is now verified: OSHA's event code for a trench or
+excavation cave in (632 from 2024, 651 before, read with the OIICS version) or a narrative that
+puts a worker in, into or at the edge of a trench or excavation forces Category 1. Source code 611
+alone, which covers ditches too, only raises the priority, and trench drains, floor trenches,
+excavators and trenchers no longer bring the program in. Outside the 2025 holdout it forces 394
+more reports and removes 556, mostly "excavator" (development counts, no labels yet; indoor
+trenches at plants are known false positives, documented and not tuned away). In the Texas week
+it adds 20251111409, so the week has 9 Category 1 reports instead of 8, with the same 20
+inspections and 11 RRI letters. Counts in `eval/results/trenching_scope.json`.
+
 **The critic on wrong citations put in on purpose** (B6; 24 wrong citations seeded into a copy of
 the answer key across seven rules, frozen before scoring, offline): all 24 were caught by the rule
 expected (95% interval 86 to 100). The seeds were chosen to hit each rule, so this shows the rules
@@ -452,7 +472,8 @@ Safety Pays; the controls' costs and effects are planning assumptions the user c
 budget sweep and limits in [docs/PREVENTION_PLAN.md](docs/PREVENTION_PLAN.md).
 
 The B2 and B3 numbers above were measured with the rules at bb68e2b, before #30; a rerun on
-`main` now uses the new Falls rule and can differ, so check out bb68e2b to reproduce them. B4 is
+`main` now uses the new Falls rule and the warehousing and trenching scopes of #26 and #27, and can
+differ, so check out bb68e2b to reproduce them. B4 is
 unchanged (checked on #36).
 
 All numbers are in [eval/results](eval/results). Reproduce them without any paid call:
