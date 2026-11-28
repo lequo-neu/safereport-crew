@@ -81,8 +81,8 @@
 
 # %%
 REPO_URL = "https://github.com/lequo-neu/safereport-crew.git"
-# The commit of main on 24 November 2026; replace it with the release tag once the team tags one.
-REPO_REF = "fc755be90fbafbb8ec0333741d2279d459ca2ac6"
+# Development pin containing B6-B8 and Advance results; replace with the final release tag.
+REPO_REF = "0e28feb29bd26e870788071e862795d0e65b14cd"
 USE_EMBEDDINGS = False
 DATA_SOURCE = "upload"  # "upload" or "drive"
 DRIVE_FILE = "/content/drive/MyDrive/January2015toNovember2025.zip"  # used when DATA_SOURCE == "drive"
