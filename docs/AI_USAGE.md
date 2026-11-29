@@ -443,3 +443,46 @@ were documented without transferring historical measured
 accuracy to replacement models.
 
 No additional paid inference was required.
+
+### Submission: Colab notebook integration (#38)
+
+ChatGPT assisted Khoa with the implementation of notebook
+parts 17 to 19, the closing summary, runtime debugging,
+visualization refinement and integration testing.
+
+Part 17 exercises the production router and distinguishes
+measured retrieval accuracy from unmeasured priors.
+Part 18 reads the saved evaluation JSON files and presents
+the historical results with their confidence intervals
+and limitations. Part 19 demonstrates incomplete narratives,
+citation existence, citation relevance and a historical
+B6 false challenge.
+
+Khoa ran the integrated notebook locally using Python 3.12.7,
+a separate checkout pinned at 0e28feb and the November 2025
+OSHA release containing 105,996 reports.
+
+The initial full execution completed 39 code cells out of
+81 total cells in 12.52 seconds, rendered five figures and
+contained no error outputs. All 48 notebook regression tests
+and all 580 repository tests passed. Ruff checks passed and
+all 41 protected label and evaluation files were byte-identical
+to their committed Git blobs.
+
+The executed Texas workflow produced 31 reports, nine Category 1
+reports, 20 inspections and 11 RRI letters using 40 inspector
+days. Four citation issues remained for human review.
+The current BM25 run sent 22 reports through stage 2, distinct
+from the 20 in the historical hybrid B4 evaluation.
+
+The short-narrative demonstration exposed an irrelevant
+citation that passed the current checks. This limitation was
+made explicit rather than changing production rules to make
+the example pass.
+
+ChatGPT also assisted with correcting Matplotlib container
+selection, chart labels and documentation wording. The
+historical evaluation evidence was not changed.
+
+No paid inference was performed. The final release pin and
+fresh Colab validation remain separate submission steps.

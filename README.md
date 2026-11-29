@@ -5,7 +5,7 @@ whether to send an inspector or a letter, and helps a plant learn from injuries 
 
 Final project for IE5374 Applied Generative AI, by **Seven Team-5374**: Quoc Hung Le (Kevin),
 Hamad Al Sulaimi, Khoa Tran. Phases 0 to 3 of 4 are built; phase 4 has the Basic checks B1 to
-B8 and the prevention plan; 558 tests pass in the full local offline suite.
+B8 and the prevention plan; 580 tests pass in the full local offline suite.
 
 | If you want to | Go to |
 |---|---|
@@ -562,7 +562,7 @@ config/            models.toml (models, prices, router), triage.toml (weights, d
 data/labels/       the answer key, the three reviewers' files and the Category 1 hand check
 eval/results/      every measured number
 docs/              proposal, labelling guide, related products, open issues, AI use, reviews, Falls for staffing (#30), prevention plan (#41)
-tests/             558 tests, offline, no keys
+tests/             580 tests, offline, no keys
 ```
 
 ## For developers
@@ -604,7 +604,6 @@ per inspection are in [config/triage.toml](config/triage.toml).
 * OSHA's Category 1 rules here do not cover repeat offenders and SVEP (the file has no citation
   history) or local and regional emphasis programs, look for employer history only in the same
   state, and leave imminent danger to a person's flag (B3).
-* B8 is complete: the Admin page includes a separate router cost and accuracy chart based on the frozen B7 slice.
 * The prevention plan's control costs and effects are assumptions, and its injury mix is that of
   reported severe injuries in plants like the user's, not the plant's own.
 

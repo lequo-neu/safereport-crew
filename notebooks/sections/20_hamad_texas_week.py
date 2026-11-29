@@ -136,7 +136,10 @@ display(stage1)
 # Its count can differ from the one above because it depends on the regulation search: B4 ran with
 # the search named in the file's `method.retrieval`, and this notebook uses the one set by
 # `USE_EMBEDDINGS`. A report goes to stage 2 when the scores of its two best sections are closer
-# than the router's `min_retrieval_margin`, and the two searches score sections differently. The
+# than the router's `min_retrieval_margin`, and the two searches score sections differently.
+# The current code also includes later changes to Category 1 rules
+# (including the trenching scope correction in #27), so this is
+# not a controlled comparison of retrieval methods alone. The
 # cell reads B4's numbers from the file and lists the reports on which the two runs differ, with
 # the inputs the fan-out read for them in this run.
 
