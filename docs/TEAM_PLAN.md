@@ -212,4 +212,4 @@ Kevin reviews S1 to S3 and S5 and checks S4 with you.
 
 ## If time runs short
 
-#26 and #27 are optional and the first to be dropped. B2, B3, B6 and B7 stay: they are the evidence that the project goes beyond the baseline.
+#26 and #27 were completed in PRs #47 and #48. B2, B3, B6 and B7 stay: they are the evidence that the project goes beyond the baseline.

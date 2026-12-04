@@ -5,7 +5,7 @@ whether to send an inspector or a letter, and helps a plant learn from injuries 
 
 Final project for IE5374 Applied Generative AI, by **Seven Team-5374**: Quoc Hung Le (Kevin),
 Hamad Al Sulaimi, Khoa Tran. Phases 0 to 3 of 4 are built; phase 4 has the Basic checks B1 to
-B8 and the prevention plan; 580 tests pass in the full local offline suite.
+B8 and the prevention plan; 581 tests pass in the full local offline suite.
 
 | If you want to | Go to |
 |---|---|
@@ -244,10 +244,8 @@ flowchart TD
   Q -.-> P
   P --> S1[Stage 1 for every report<br/>classifier, rules, employer match, BM25]
   S1 -- unclear, severe or near the cut --> B{{One branch per report}}
-  B --> I[Intake] --> St[Standards]
-  B --> A[Analyst]
-  St --> M[Merge]
-  A --> M
+  B --> I[Intake] --> St[Standards] --> A[Analyst]
+  A --> M[Merge]
   S1 -- clear --> M
   M --> O[Optimizer]
   O --> W[Writer]
@@ -261,9 +259,9 @@ flowchart TD
 
 | Agent | Kind | What it does |
 |---|---|---|
-| **Planner** | reasoning | splits the request into sub tasks, asks for missing details, sends each report of a week down its own branch |
+| **Planner** | reasoning | reads the request once, splits it into sub tasks and asks for missing details; the graph handles report fan-out |
 | **Intake** | reasoning | reads the story: activity, machine, injury, severity, event code with a confidence, and the facts it leaves out |
-| **Standards** | reasoning with retrieval | searches the regulations (BM25 plus embeddings) with terms a model writes in the language of the rules, and cites the section and paragraph |
+| **Standards** | reasoning with retrieval | searches the regulations (BM25 plus embeddings) with terms a model writes in the language of the rules, and cites the section, retaining the closest paragraph for human review |
 | **Analyst** | reasoning over data | DuckDB queries, similar past injuries, employer history, trends and charts |
 | **Optimizer** | optimization | OSHA's Category 1 rules first, then an integer program (PuLP) that spends the inspector days left; when there are too few days, a relaxed model says how many more are needed |
 | **Writer** | generation | inspection briefs, RRI letters, safety talks, answers; every number is a placeholder filled from a FactLedger |
@@ -271,8 +269,8 @@ flowchart TD
 
 **Why two stages?** Sending every report of the Texas week through the model branches takes 78
 model calls. Stage 1 codes every report without a model in seconds; only the reports that need
-it go to the model branches (20 of 31 in the Texas week), which takes 56 calls (measured offline,
-B4).
+it go to the model branches (19 of 31 in the Texas week), which takes 54 calls (measured offline,
+B4, rerun on 4 December 2026).
 
 ### How the router picks a model
 
@@ -300,8 +298,9 @@ compete for that step, and priors decide only the steps nobody measured.
 
 * **No citation without the official text.** The critic checks each section against eCFR and
   OSHA domain rules (a jam cleared on a running machine needs 1910.147; 1910.217 only for
-  mechanical power presses; 1910.178 only for powered industrial trucks). On the Texas week it
-  corrected 12 standards before the list was shown.
+  mechanical power presses; 1910.178 only for powered industrial trucks). A domain-rule
+  correction does not establish that the replacement citation is correct. Remaining
+  applicability questions require human review; see `docs/OPEN_ISSUES.md`.
 * **No number without a source.** The Writer puts placeholders, and only numbers the tools
   recorded fill them.
 * **No trend on unequal periods.** The data ends in November 2025, so 2025 is compared with the
@@ -382,10 +381,15 @@ history criterion (OSHA inspected 19 of its 94 reports, 20%; see #18). OSHA's ch
 practice, not proof of the right choice. The result file keeps a fingerprint of the triage values
 (`triage_values_sha256`), so a changed weight shows.
 
-**What the two stage batch saves** (B4; the Texas week, 17 to 23 November 2025, offline): 56 model
-calls against 78 with every report through the model branches, 22 fewer (28%); the estimated cost
-is 17% lower. No inspection decision, Category 1 call or priority changed; one cited standard
-differs (20251111512: 1910.212 against 1910.243).
+**What the two stage batch saves** (B4; the Texas week, 17 to 23 November 2025, offline):
+54 model calls against 78 with every report through the model branches, 24 fewer (30.8%).
+Estimated cost including system prompts is $0.026042 against $0.032113 (18.9% lower).
+Both strategies produce 9 Category 1 reports, 20 inspections and 11 RRI letters.
+No inspection decision, Category 1 classification or priority changed between strategies.
+Two cited standards differ (20251111409: 1910.269 against 1910.29;
+20251111512: 1910.212 against 1910.243).
+Rerun on 4 December 2026 at commit `d8b0c76`, after the warehousing and trenching corrections.
+Source: `eval/results/batch_savings.json`. Costs are estimates, not provider invoices.
 
 **OSHA's Category 1 rules, checked on 100 hand labelled 2025 reports** (B3; the rules as they
 are, no tuning): Category 1 recall 86% (24 of 28; 95% interval 69 to 94), false alarms 5% (3 of
@@ -518,8 +522,9 @@ budget sweep and limits in [docs/PREVENTION_PLAN.md](docs/PREVENTION_PLAN.md).
 
 The B2 and B3 numbers above were measured with the rules at bb68e2b, before #30; a rerun on
 `main` now uses the new Falls rule and the warehousing and trenching scopes of #26 and #27, and can
-differ, so check out bb68e2b to reproduce them. B4 is
-unchanged (checked on #36).
+differ, so check out bb68e2b to reproduce them. B4 was
+rerun on 4 December 2026 at `d8b0c76` using the updated rules
+and hybrid retrieval. The original B2 and B3 results remain unchanged.
 
 All numbers are in [eval/results](eval/results). Reproduce them without any paid call:
 
@@ -562,7 +567,7 @@ config/            models.toml (models, prices, router), triage.toml (weights, d
 data/labels/       the answer key, the three reviewers' files and the Category 1 hand check
 eval/results/      every measured number
 docs/              proposal, labelling guide, related products, open issues, AI use, reviews, Falls for staffing (#30), prevention plan (#41)
-tests/             580 tests, offline, no keys
+tests/             581 tests, offline, no keys
 ```
 
 ## For developers

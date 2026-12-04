@@ -24,6 +24,7 @@
 # | 18 | the evaluation numbers, read from `eval/results/` | Khoa |
 # | 19 | edge cases the system handles | Khoa |
 # | 20 | summary | together |
+# | 21 | interactive offline Gradio application | Khoa |
 
 # %% [markdown]
 # ## 1. The problem
@@ -54,7 +55,7 @@
 # |---|---|---|---|
 # | **Planner** | reasoning | splits the request into tasks and asks for what is missing (for example the state) | a vague request must not be guessed; asking is cheaper than a wrong week |
 # | **Intake** | reasoning | reads each story: activity, hazard, injury, an OSHA event code with a confidence, and the facts the story leaves out | every later step depends on what happened, read the same way each time |
-# | **Standards** | retrieval | searches the federal regulations (29 CFR 1910 from eCFR) and cites the section and paragraph | an inspection or letter must name the rule; it comes from the official text, not from memory |
+# | **Standards** | retrieval | searches the federal regulations (29 CFR 1910 from eCFR) and cites the section, retaining the closest paragraph for human review | an inspection or letter must name the rule; it comes from the official text, not from memory |
 # | **Analyst** | data | the employer's past reports, similar past injuries, how common the hazard is in the industry | a repeat report from the same employer within a year is a Category 1 reason to inspect |
 # | **Optimizer** | optimization | applies Category 1 first, then an integer program (PuLP) spends the inspector days left | choosing which reports get the scarce days is a budget problem, solved exactly |
 # | **Writer** | generation | the summary and the RRI letters; every number is a placeholder filled from a ledger of recorded facts | text is where a model would invent numbers; here it cannot |
@@ -62,7 +63,8 @@
 #
 # **Two stages.** Stage 1 codes every report of the week with fast rules and a trained classifier,
 # without a model. Only reports that are unclear, severe or close to the cut go to stage 2, where
-# Intake, Standards and Analyst run on each of them in parallel branches. Part 12 counts how many
+# each report has its own parallel branch, with Intake, Standards and Analyst running in sequence.
+# Part 12 counts how many
 # went each way in the week shown here, and compares the count with the B4 evaluation.
 
 # %% [markdown]
@@ -70,9 +72,8 @@
 #
 # The only cell you may want to edit.
 #
-# * `REPO_REF` pins the exact version of the code, so the notebook gives the same results every
-#   time. It is a commit of `main`; it becomes the release tag once the team tags the hand-in
-#   version.
+# * `REPO_REF` pins the submitted version of SafeReport Crew to the `v1.0.0` release tag,
+#   so the notebook installs the same code that the team tested.
 # * `USE_EMBEDDINGS = False` builds a keyword (BM25) search only, which is quick on a free Colab
 #   CPU. `True` adds a small embedding model (BAAI/bge-small-en-v1.5) to the regulation search and
 #   the similar injury search. It needs a few hundred MB and takes much longer on a CPU; a GPU
@@ -81,8 +82,8 @@
 
 # %%
 REPO_URL = "https://github.com/lequo-neu/safereport-crew.git"
-# Development pin containing B6-B8 and Advance results; replace with the final release tag.
-REPO_REF = "0e28feb29bd26e870788071e862795d0e65b14cd"
+# Release tag for the submitted version of SafeReport Crew.
+REPO_REF = "v1.0.0"
 USE_EMBEDDINGS = False
 DATA_SOURCE = "upload"  # "upload" or "drive"
 DRIVE_FILE = "/content/drive/MyDrive/January2015toNovember2025.zip"  # used when DATA_SOURCE == "drive"

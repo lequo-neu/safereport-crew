@@ -28,8 +28,10 @@ Where AI tools touched this project, what they did, and how the team checked it.
 * **Use.** The key is the final test set: no prompt, weight or threshold is tuned on its cases.
   Every rate on it is reported with a 95% Wilson interval, because 51 cases with a standard give
   wide intervals.
-* **Still to state:** the name of the drafting tool. If it is one of the four models the project
-  evaluates, that model's standards score is reported separately.
+* **The drafting tool** was Grok (xAI), used by Kevin; Kevin then verified the drafts against
+  `docs/LABELING_GUIDE.md` before the review by all three of us. Grok is not one of the four
+  models the project routes to (Claude, Gemini Flash, GPT 5 nano, the local Gemma), so no
+  routed model's score against this key is favoured by drafts from its own family.
 
 ## The employer pair check (`data/labels/employer_pairs_check.csv`)
 
@@ -486,3 +488,60 @@ historical evaluation evidence was not changed.
 
 No paid inference was performed. The final release pin and
 fresh Colab validation remain separate submission steps.
+
+## Release preparation (4 December 2026)
+
+Khoa used ChatGPT to review the release requirements,
+reconcile documentation against the implementation,
+prepare the notebook changes and investigate the Ruff
+undefined-name finding in the Gradio restart logic.
+
+The B4 evaluation was rerun locally using the existing
+offline evaluation script at commit
+`d8b0c766fdba24c0a5ecfce362d639997b2ef10a`.
+
+Hybrid retrieval sent 19 of 31 reports through stage 2.
+Selective processing recorded 54 calls against 78,
+a reduction of 30.8%. Estimated cost including system
+prompts decreased by 18.9%. Both strategies produced
+9 Category 1 reports, 20 inspections and 11 RRI letters.
+Two cited standards differed.
+
+The dollar amounts are estimates from offline token
+counts and configured model prices, not provider invoices.
+No paid inference was used.
+
+Only the authorized B4 result was updated. The other
+40 protected evaluation and label files were verified
+byte for byte against the preceding commit.
+
+Part 21 reuses the existing Gradio application with
+separate offline services and session storage.
+The local startup test returned HTTP 200, exposed
+168 components and 34 event dependencies, and verified
+that all four model backends were offline. Startup and
+validation took 2.69 seconds. The application closed
+successfully.
+
+The local regression suite passed 581 tests, including
+49 notebook tests. Ruff lint and formatting checks
+passed. Fresh Colab validation of the tagged release
+and its temporary Gradio share connection remain pending.
+
+Kevin identified Grok (xAI) as the original answer-key
+drafting tool. The disclosure above records his
+clarification. The answer key itself was not modified.
+
+The isolated release candidate notebook was also
+executed end to end on Python 3.12.7 using the existing
+local dependencies and cached eCFR files. A temporary
+tag in a separate repository exercised the release
+installation path.
+
+All 40 code cells completed in 16.36 seconds, with
+five evaluation charts and no error outputs. The
+application launched offline and the earlier Texas
+decisions and approval history were preserved.
+
+The temporary tag and executed notebook are local
+validation artifacts, not the official release.
