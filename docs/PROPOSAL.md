@@ -7,7 +7,7 @@
 
 **SafeReport Crew: a multi agent copilot that turns severe workplace injury reports into inspection and prevention decisions**
 
-**Status on 28 November 2026:** phases 0 to 3 are built and tested (the data and indexes, the seven agent crew, the Gradio app); phase 4 is under way, with the Basic checks merged (the review of the triage logic and the app, the inspection AUC, the hand check of the Category 1 rules, the batch savings, the review of the cited standards and the Writer, the seeded citation errors and the router accuracies measured outside the answer key and the retrospective router cost and accuracy comparison) and the prevention plan built. Code: [github.com/lequo-neu/safereport-crew](https://github.com/lequo-neu/safereport-crew), on `main`; 581 tests pass in the full local offline suite; the CI suite runs without raw data or API keys.
+**Status on 4 December 2026:** phases 0 to 3 are built and tested (the data and indexes, the seven agent crew, the Gradio app); phase 4 is under way, with the Basic checks merged (the review of the triage logic and the app, the inspection AUC, the hand check of the Category 1 rules, the batch savings, the review of the cited standards and the Writer, the seeded citation errors and the router accuracies measured outside the answer key and the retrospective router cost and accuracy comparison) and the prevention plan built. Code: [github.com/lequo-neu/safereport-crew](https://github.com/lequo-neu/safereport-crew), on `main`; 581 tests pass in the full local offline suite; the CI suite runs without raw data or API keys.
 
 ## Problem
 
@@ -162,7 +162,7 @@ The data and the answer key are ready, and features 1 to 7 need only the SIR fil
 
 ## Tech stack and repository
 
-Python, LangGraph and LangChain; Anthropic, OpenAI and Google APIs; LM Studio; DuckDB and Parquet; BM25, sentence embeddings (bge small) and FAISS; rapidfuzz; scikit-learn; PuLP with CBC; pandas, matplotlib and Plotly; python-docx; Gradio 6; SQLite; ruff, pytest and GitHub Actions on every pull request (free for a public repository). Public repository [lequo-neu/safereport-crew](https://github.com/lequo-neu/safereport-crew), released as v0.1.0 for phases 0 to 2, with phase 3 merged into `main`; no code, data or features come from our class assignments or the hackathon, only general methods the course taught.
+Python, LangGraph and LangChain; Anthropic, OpenAI and Google APIs; LM Studio; DuckDB and Parquet; BM25, sentence embeddings (bge small) and FAISS; rapidfuzz; scikit-learn; PuLP with CBC; pandas, matplotlib and Plotly; python-docx; Gradio 6; SQLite; ruff, pytest and GitHub Actions on every pull request (free for a public repository). Public repository [lequo-neu/safereport-crew](https://github.com/lequo-neu/safereport-crew), released as `v1.0.0` at `e2eaed1` after PR #54; no code, data or features come from our class assignments or the hackathon, only general methods the course taught.
 
 ## Limits
 
