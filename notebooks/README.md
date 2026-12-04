@@ -1,6 +1,6 @@
 # The Colab notebook (issue #38)
 
-`safereport_crew.ipynb` is the course notebook: it installs SafeReport Crew at a pinned commit,
+`safereport_crew.ipynb` is the course notebook: it installs SafeReport Crew at the v1.0.0 release tag,
 loads OSHA's file, builds the data and indexes, and runs one Texas week through the seven agents,
 offline, with no API key and no cost.
 
@@ -11,10 +11,11 @@ Khoa can work on their own parts without touching the same JSON:
 |---|---|---|---|
 | `sections/10_hamad_foundation.py` | 1 to 8: the problem, the agents, settings, runtime, install, OSHA data, build, first look | Hamad | done |
 | `sections/20_hamad_texas_week.py` | 9 to 16: the Texas week, agent by agent, handoffs, approval | Hamad | done |
-| `sections/30_khoa_router.py` | 17: the router (B7 numbers, #8) | Khoa | placeholder |
-| `sections/40_khoa_evaluation.py` | 18: the evaluation numbers from `eval/results/` | Khoa | placeholder |
-| `sections/50_khoa_edge_cases.py` | 19: edge cases (short narrative, invented citation) | Khoa | placeholder |
-| `sections/90_closing.py` | 20: summary | together | draft |
+| `sections/30_khoa_router.py` | 17: the router (B7 numbers, #8) | Khoa | done |
+| `sections/40_khoa_evaluation.py` | 18: the evaluation numbers from `eval/results/` | Khoa | done |
+| `sections/50_khoa_edge_cases.py` | 19: edge cases (short narrative, invented citation) | Khoa | done |
+| `sections/90_closing.py` | 20: summary | together | done |
+| `sections/95_khoa_gradio.py` | 21: interactive offline Gradio application | Khoa | done |
 
 ## Editing a section
 
@@ -80,16 +81,18 @@ python -c "import nbformat; from nbclient import NotebookClient as C; nb = nbfor
   the notebook cannot run as pinned; that needs a team decision, not a silent switch.
 * **Network at run time:** GitHub (clone), PyPI (install, Colab only), the public eCFR API
   (`fetch-ecfr`), and Hugging Face only when `USE_EMBEDDINGS = True`.
-* **The pin.** `REPO_REF` is a commit of `main`; set it to the release tag when the team tags the
-  hand-in version. The notebook's own file is not part of that commit; it only installs it.
+  Part 21 also uses a temporary Gradio share connection in Colab.
+* **The pin.** `REPO_REF` is the `v1.0.0` release tag. Kevin creates this tag after
+  merging the release PR. The submitted notebook installs that exact version;
+  the saved notebook outputs may be added in a subsequent documentation PR.
 * **Colab packages.** The project needs pandas 3 (`pandas>=3.1,<4`) and `google-colab` pins
   pandas 2.2.3, so pip prints a dependency-resolver ERROR line during the install. It is a real
   conflict that pip reports but does not block: Colab's own pandas-based extras may misbehave in
   that session; the notebook does not use them. Part 5 stops if pandas was loaded before the
   install, so the notebook never mixes two versions; restart the session and run all again.
-* **Stage 2 count.** With `USE_EMBEDDINGS = False` the Texas week sends 23 reports to stage 2;
-  B4 (`eval/results/batch_savings.json`) measured 20 with the hybrid search. Both count the same
-  thing; with BM25 alone three reports have a retrieval margin under `min_retrieval_margin`.
+* **Stage 2 count.** The validated BM25 notebook run sent 22 reports to stage 2.
+  B4 was rerun on 4 December 2026 at `d8b0c76` with hybrid retrieval,
+  sending 19 reports to stage 2. Both use the updated triage rules.
   Part 12 reads B4's number from the file and lists the difference.
 * **Offline answers.** Every model step is answered by the offline rules, so the agents' outputs
   show the flow, not model quality. The model results are in part 17 and the README.
