@@ -175,6 +175,18 @@ measured outside the 2025 holdout.
   rate. The production fix is deferred until after submission, as agreed in
   the review of PR #52.
 
+* **Construction excavation coverage (PR #54 review).**
+  In B4, report 20251111409 describes a trench cave-in.
+  Selective processing cited 1910.269, while full
+  processing cited 1910.29. Neither is a trenching
+  standard. The regulatory index covers Part 1910,
+  not the excavation requirements of Part 1926
+  Subpart P. The inspection decision was preserved,
+  but citation applicability was not established.
+  Extending regulatory coverage and validating it
+  independently are future work. No production
+  change is made to the frozen v1.0.0 release.
+
 * **A fall standard for an injury that was not a fall** (added on 19 November 2026, with the
   team's agreement; B5 found that it also flags falling object cases that 1910.28(c) covers, see #32). A section of 1910.22, .23, .28, .29 or .140 needs an injury where the worker
   fell. Measured once on the answer key, the rule flagged 2 of the 10 fall cases (C14, C32): the
@@ -232,5 +244,3 @@ measured outside the 2025 holdout.
   end-to-end decision accuracy. No additional retrieval
   cost saving over Claude is demonstrated.
   Source: `eval/results/router_pareto.json`.
-
-* **Name of the drafting tool** for the answer key, for `docs/AI_USAGE.md`.
