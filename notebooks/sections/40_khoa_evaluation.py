@@ -261,15 +261,16 @@ display(
         f"Inspection and RRI decisions changed on "
         f"{batch18['changes']['decisions_changed']} reports, "
         f"while {batch18['changes']['cited_standard_changed']} "
-        "cited standard differed."
+        "reports had different cited standards."
     )
 )
 
 display(
     Markdown(
-        "These are historical B4 results for its recorded "
-        "configuration and retrieval method. The current "
-        "notebook may produce different stage 2 counts."
+        "B4 was rerun for the release with hybrid retrieval. "
+        "The default notebook uses BM25 and may produce "
+        "different stage 2 counts. Citation differences "
+        "do not establish which citation is correct."
     )
 )
 

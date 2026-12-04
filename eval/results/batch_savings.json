@@ -9,39 +9,39 @@
   },
   "two_stages": {
     "reports": 31,
-    "reports_through_stage2": 20,
+    "reports_through_stage2": 19,
     "measured": {
-      "model_calls": 56,
+      "model_calls": 54,
       "failed_calls": 0,
       "calls_by_agent": {
         "planner": 1,
-        "branch": 40,
+        "branch": 38,
         "writer": 15
       },
       "calls_by_step": {
         "decide": 1,
-        "code": 20,
-        "retrieve": 20,
+        "code": 19,
+        "retrieve": 19,
         "write": 15
       },
       "calls_by_model": {
-        "claude": 27,
-        "gpt_nano": 29
+        "claude": 26,
+        "gpt_nano": 28
       },
       "inspections": 20,
       "rri_letters": 11
     },
     "estimated": {
       "offline_log": {
-        "input_tokens": 4461,
-        "output_tokens": 6184,
-        "cost_usd": 0.021023,
+        "input_tokens": 4274,
+        "output_tokens": 6059,
+        "cost_usd": 0.020628,
         "calls_without_a_price": 0
       },
       "with_system_prompts": {
-        "input_tokens": 12677,
-        "output_tokens": 6184,
-        "cost_usd": 0.026588
+        "input_tokens": 12180,
+        "output_tokens": 6059,
+        "cost_usd": 0.026042
       }
     }
   },
@@ -85,45 +85,50 @@
   },
   "saving": {
     "measured_model_calls": {
-      "two_stages": 56,
+      "two_stages": 54,
       "every_report": 78,
-      "saved": 22,
-      "saved_share": 0.282
+      "saved": 24,
+      "saved_share": 0.308
     },
     "estimated_cost_usd_offline_log": {
-      "two_stages": 0.021023,
+      "two_stages": 0.020628,
       "every_report": 0.024897,
-      "saved": 0.003874,
-      "saved_share": 0.156
+      "saved": 0.004269,
+      "saved_share": 0.171
     },
     "estimated_cost_usd_with_system_prompts": {
-      "two_stages": 0.026588,
+      "two_stages": 0.026042,
       "every_report": 0.032113,
-      "saved": 0.005525,
-      "saved_share": 0.172
+      "saved": 0.006071,
+      "saved_share": 0.189
     },
     "estimated_input_tokens_with_system_prompts": {
-      "two_stages": 12677,
+      "two_stages": 12180,
       "every_report": 18030,
-      "saved": 5353,
-      "saved_share": 0.297
+      "saved": 5850,
+      "saved_share": 0.324
     },
     "estimated_output_tokens": {
-      "two_stages": 6184,
+      "two_stages": 6059,
       "every_report": 7764,
-      "saved": 1580,
-      "saved_share": 0.204
+      "saved": 1705,
+      "saved_share": 0.22
     }
   },
   "changes": {
     "decisions_changed": 0,
     "category_one_changed": 0,
-    "cited_standard_changed": 1,
+    "cited_standard_changed": 2,
     "priority_changed": 0,
     "by_report": {
       "decisions": [],
       "category_one": [],
       "cited_standard": [
+        {
+          "report_id": "20251111409",
+          "two_stages": "1910.269",
+          "every_report": "1910.29"
+        },
         {
           "report_id": "20251111512",
           "two_stages": "1910.212",
@@ -135,6 +140,7 @@
   },
   "reports_skipped_by_two_stages": [
     "20251111406",
+    "20251111409",
     "20251111433",
     "20251111445",
     "20251111454",
@@ -162,9 +168,9 @@
       },
       "20251111409": {
         "decision": "inspection",
-        "category_one": "",
-        "priority": 4.006,
-        "standard": "1910.29"
+        "category_one": "hazard under an emphasis program",
+        "priority": 3.006,
+        "standard": "1910.269"
       },
       "20251111432": {
         "decision": "inspection",
@@ -318,8 +324,8 @@
       },
       "20251111619": {
         "decision": "inspection",
-        "category_one": "similar report from the employer within 12 months; hazard under an emphasis program",
-        "priority": 3.128,
+        "category_one": "similar report from the employer within 12 months",
+        "priority": 4.128,
         "standard": "1910.23"
       },
       "20251111620": {
@@ -350,8 +356,8 @@
       },
       "20251111409": {
         "decision": "inspection",
-        "category_one": "",
-        "priority": 4.006,
+        "category_one": "hazard under an emphasis program",
+        "priority": 3.006,
         "standard": "1910.29"
       },
       "20251111432": {
@@ -506,8 +512,8 @@
       },
       "20251111619": {
         "decision": "inspection",
-        "category_one": "similar report from the employer within 12 months; hazard under an emphasis program",
-        "priority": 3.128,
+        "category_one": "similar report from the employer within 12 months",
+        "priority": 4.128,
         "standard": "1910.23"
       },
       "20251111620": {

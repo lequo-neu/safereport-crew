@@ -167,6 +167,14 @@ measured outside the 2025 holdout.
 
 ## Still open
 
+* **Insufficient injury narrative (#53).** Notebook Part 19 demonstrated that the input
+  "An employee was injured." can return 1910.142 (temporary labor camps) without
+  the critic rejecting its relevance. Intake identifies missing facts, but the
+  workflow does not stop to request clarification. An existing citation is not
+  necessarily applicable. This is an observed edge case, not an estimated error
+  rate. The production fix is deferred until after submission, as agreed in
+  the review of PR #52.
+
 * **A fall standard for an injury that was not a fall** (added on 19 November 2026, with the
   team's agreement; B5 found that it also flags falling object cases that 1910.28(c) covers, see #32). A section of 1910.22, .23, .28, .29 or .140 needs an injury where the worker
   fell. Measured once on the answer key, the rule flagged 2 of the 10 fall cases (C14, C32): the

@@ -1,6 +1,6 @@
 [project]
 name = "safereport-crew"
-version = "0.1.0"
+version = "1.0.0"
 description = "Multi agent copilot that turns OSHA severe injury reports into inspection and prevention decisions (IE5374 Applied Generative AI, final project)"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
