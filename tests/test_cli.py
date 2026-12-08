@@ -86,3 +86,19 @@ def test_ui_takes_a_starting_mode(monkeypatch, argv, expected):
     monkeypatch.setattr(sys, "argv", ["safereport", *argv])
     cli.main()
     assert seen == [expected]
+
+
+def test_an_answer_without_a_value_stops_with_the_form_to_use():
+    assert cli.parse_answers(["state=Texas", "start=2022"]) == {"state": "Texas", "start": "2022"}
+    with pytest.raises(SystemExit, match="--answer state=Texas"):
+        cli.parse_answers(["state"])
+
+
+def test_a_step_not_built_yet_exits_with_the_hint_not_a_traceback(monkeypatch):
+    def missing(*_args, **_kwargs):
+        raise FileNotFoundError("indexes/manifest.json is missing; run `safereport build-index` first")
+
+    monkeypatch.setattr(cli, "ask", missing)
+    monkeypatch.setattr(sys, "argv", ["safereport", "ask", "A narrative"])
+    with pytest.raises(SystemExit, match="run `safereport build-index` first"):
+        cli.main()

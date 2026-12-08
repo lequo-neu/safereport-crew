@@ -64,3 +64,14 @@ def test_loading_from_another_path(tmp_path: Path):
     copy = tmp_path / "models.toml"
     copy.write_bytes(MODELS_FILE.read_bytes())
     assert load_model_settings(copy).model("gpt_nano").model_id == "gpt-5-nano"
+
+
+def test_an_accuracy_bar_above_one_or_a_negative_price_is_rejected(raw: dict):
+    too_high = {**raw, "router": {**raw["router"], "bar": {**raw["router"]["bar"], "simple": 1.8}}}
+    with pytest.raises(ValidationError, match="accuracy bar"):
+        ModelSettings.model_validate(too_high)
+    models = [dict(m) for m in raw["models"]]
+    priced = next(m for m in models if m.get("prices"))
+    priced["prices"] = [-2.0, 10.0]
+    with pytest.raises(ValidationError, match="cannot be negative"):
+        ModelSettings.model_validate({**raw, "models": models})

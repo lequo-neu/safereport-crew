@@ -1,5 +1,6 @@
 """The crew as a LangGraph graph.
 
+    planner ─▶ (clarify: interrupt, at most 2 answers, then cannot_help ─▶ END)
     planner ─▶ (clarify: interrupt) ─▶ next_task ─┬▶ single_report ─────────────┐
                                                    ├▶ trend / repeats / talk ───┤
                                                    └▶ triage_stage1 ─Send─▶ branch (one per report) ─▶ optimizer
@@ -89,6 +90,46 @@ class CrewState(TypedDict, total=False):
     decision_log: Annotated[list[dict[str, Any]], operator.add]
     approval: dict[str, Any]
     answer: str
+    # How many of the Planner's questions were answered, and what the Planner changed in the request.
+    clarify_rounds: int
+    request_notes: list[str]
+
+
+# The longest narrative in OSHA's file is 2,134 characters; a request is read up to this length.
+MAX_REQUEST_CHARS = 5_000
+# Rounds of answers the Planner takes before it stops asking and says what it can do.
+CLARIFY_ROUNDS = 2
+STATE_NAMES = {name.upper() for name in offline.STATES}
+CANNOT_HELP = (
+    "I can only help with OSHA severe injury reports: paste an injury narrative, ask for a trend or the "
+    "employers that reported more than once, plan a week's inspections, write a safety talk or plan a "
+    "prevention budget."
+)
+
+
+def tidy_request(text: str) -> tuple[str, list[str]]:
+    """The request as the crew reads it, and a note for each change.
+
+    A sentence pasted more than once is read once: the copies pull the standards search toward the
+    wrong section (a forklift narrative pasted three times came back as 1910.68, manlifts). Past
+    MAX_REQUEST_CHARS the rest is left out. A request with neither problem is returned unchanged.
+    """
+    notes = []
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s]
+    seen: set[str] = set()
+    kept = []
+    for sentence in sentences:
+        key = " ".join(sentence.lower().split())
+        if key not in seen:
+            seen.add(key)
+            kept.append(sentence)
+    if len(kept) < len(sentences):
+        text = " ".join(kept)
+        notes.append(f"{len(sentences) - len(kept)} repeated sentences were read once")
+    if len(text) > MAX_REQUEST_CHARS:
+        text = text[:MAX_REQUEST_CHARS].rsplit(" ", 1)[0]
+        notes.append(f"only the first {MAX_REQUEST_CHARS:,} characters were read")
+    return text, notes
 
 
 # Fewest reports a safety talk quotes for "plants like yours" before it widens the scope.
@@ -220,7 +261,8 @@ def build_graph(services: Services, checkpointer=None):
         reply, record = model(state, "code", "intake", payload, node, signals)
         facts = _respan(reply.data or {}, shown, report.narrative)
         intake = IntakeResult.model_validate(facts)
-        trace.append(_trace("Intake", f"{intake.hazard_type} during {intake.activity}, code {intake.event_code} "
+        during = f" during {intake.activity}" if intake.activity not in ("", "unknown") else ""
+        trace.append(_trace("Intake", f"{intake.hazard_type}{during}, code {intake.event_code} "
                                       f"({intake.confidence:.2f})", record))  # fmt: skip
 
         terms_reply, record = model(state, "retrieve", "standards_terms", {"narrative": shown, "material": intake.material},
@@ -321,10 +363,11 @@ def build_graph(services: Services, checkpointer=None):
     # ---- Planner ----
 
     def planner(state: CrewState) -> dict[str, Any]:
+        tidy, notes = tidy_request(state["request"])
         # A pasted narrative reaches the Planner first, so names and addresses are hidden here too;
         # state names stay visible because the plan needs them. Placeholders in the plan are put back.
-        hidden = redact(state["request"], keep=tuple(offline.STATES)) if reaches_cloud(("decide",)) else None
-        request = hidden.text if hidden else state["request"]
+        hidden = redact(tidy, keep=tuple(offline.STATES)) if reaches_cloud(("decide",)) else None
+        request = hidden.text if hidden else tidy
         reply, record = model(state, "decide", "planner", {"request": request}, "planner")
         plan = _restored(reply.data or {}, hidden.restore) if hidden else (reply.data or {})
         params = {**plan.get("params", {}), **state.get("params", {})}
@@ -336,11 +379,17 @@ def build_graph(services: Services, checkpointer=None):
         if not tasks:
             missing = ["request"]
         summary = ", ".join(t["kind"] for t in tasks) or "nothing it can do yet"
-        return {"run_id": state.get("run_id") or uuid.uuid4().hex[:12], "tasks": tasks, "params": params,
-                "missing": missing, "trace": [_trace("Planner", f"sub tasks: {summary}", record)]}  # fmt: skip
+        update = {"run_id": state.get("run_id") or uuid.uuid4().hex[:12], "tasks": tasks, "params": params,
+                  "missing": missing, "trace": [_trace("Planner", f"sub tasks: {summary}", record)]}  # fmt: skip
+        if notes:
+            update |= {"request": tidy, "request_notes": notes}
+            update["trace"].insert(0, _trace("Planner", "; ".join(notes)))
+        return update
 
     def after_planner(state: CrewState) -> str:
-        return "clarify" if state.get("missing") else "next_task"
+        if not state.get("missing"):
+            return "next_task"
+        return "cannot_help" if state.get("clarify_rounds", 0) >= CLARIFY_ROUNDS else "clarify"
 
     def clarify(state: CrewState) -> dict[str, Any]:
         question = {
@@ -354,20 +403,41 @@ def build_graph(services: Services, checkpointer=None):
                 {"missing": state["missing"], "questions": [question.get(m, m) for m in state["missing"]]}
             )
         )
+        rounds = state.get("clarify_rounds", 0) + 1
+        still = []
+        if "state" in answers and str(answers["state"]).strip().upper() not in STATE_NAMES:
+            # "Narnia" would otherwise plan a week of no reports; the state is asked for again.
+            answers.pop("state")
+            still.append("state")
+        heard = f"user answered {sorted(answers)}" + (
+            ", but that is not a US state OSHA reports cover" if still else ""
+        )
         update: dict[str, Any] = {
-            "missing": [],
-            "trace": [_trace("Planner", f"user answered {sorted(answers)}")],
+            "missing": [m for m in state["missing"] if m in still],
+            "clarify_rounds": rounds,
+            "trace": [_trace("Planner", heard)],
         }
         if "request" in answers:
             update["request"] = answers.pop("request")
         update["params"] = {
             **state["params"],
-            **{k: (v.upper() if k == "state" else v) for k, v in answers.items()},
+            **{k: (v.strip().upper() if k == "state" else v) for k, v in answers.items()},
         }
         return update
 
     def after_clarify(state: CrewState) -> str:
+        if state.get("missing"):
+            return "cannot_help" if state.get("clarify_rounds", 0) >= CLARIFY_ROUNDS else "clarify"
         return "next_task" if state.get("tasks") else "planner"
+
+    def cannot_help(state: CrewState) -> dict[str, Any]:
+        """The Planner stops asking after CLARIFY_ROUNDS answers that it still cannot act on."""
+        if "request" in state.get("missing", []):
+            answer = CANNOT_HELP
+        else:
+            names = ", ".join(m.replace("_", " ") for m in state["missing"])
+            answer = f"I still do not have the {names}. Run the request again with it, for example in Texas."
+        return {"answer": answer, "trace": [_trace("Planner", "stopped asking; " + answer)]}
 
     # ---- Sub task dispatch ----
 
@@ -1081,6 +1151,9 @@ def build_graph(services: Services, checkpointer=None):
         for finding in state.get("findings", {}).values():
             if finding["kind"] == "note" and finding["text"]:
                 parts.append(finding["text"])
+        notes = state.get("request_notes", [])
+        if notes:
+            parts.insert(0, f"_Note: {'; '.join(notes)}._")
         return "\n\n".join(parts)
 
     def _ledger(facts: dict[str, tuple]) -> FactLedger:
@@ -1095,12 +1168,14 @@ def build_graph(services: Services, checkpointer=None):
         ("trend", trend), ("repeats", repeats), ("safety_talk", safety_talk), ("prevention", prevention),
         ("triage_stage1", triage_stage1), ("branch", branch), ("optimizer", optimizer), ("writer", writer),
         ("critic", critic), ("retry_optimizer", retry_optimizer), ("revise", revise), ("finish", finish),
+        ("cannot_help", cannot_help),
     ]:  # fmt: skip
         graph.add_node(name, function)
     graph.add_node("approval", approval, destinations=("optimizer", "finish"))
     graph.add_edge(START, "planner")
-    graph.add_conditional_edges("planner", after_planner, ["clarify", "next_task"])
-    graph.add_conditional_edges("clarify", after_clarify, ["planner", "next_task"])
+    graph.add_conditional_edges("planner", after_planner, ["clarify", "next_task", "cannot_help"])
+    graph.add_conditional_edges("clarify", after_clarify, ["planner", "next_task", "clarify", "cannot_help"])
+    graph.add_edge("cannot_help", END)
     graph.add_conditional_edges("next_task", route_task, [*nodes_for.values(), "writer"])
     for name in ("single_report", "trend", "repeats", "safety_talk", "prevention", "optimizer"):
         graph.add_edge(name, "next_task")

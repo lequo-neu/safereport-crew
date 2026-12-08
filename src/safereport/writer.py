@@ -123,7 +123,9 @@ def draft(payload: dict[str, Any]) -> dict[str, Any]:
             "# Inspection brief: report {{report_id}}\n\n"
             "**Employer:** {{employer}}, {{city}}, {{state}}. **Date of injury:** {{event_date}}.\n\n"
             "**What happened:** {{narrative}}\n\n"
-            f"**Hazard:** {payload['hazard']} during {payload['activity']}. "
+            f"**Hazard:** {payload['hazard']}"
+            + (f" during {payload['activity']}" if payload["activity"] not in ("", "unknown") else "")
+            + ". "
             f"**Standard:** {payload['citation']}{payload.get('secondary_note', '')}.\n\n"
             "> {{quote}}\n\n"
             "**Employer history in this state:** {{history_same}} earlier reports confirmed, "

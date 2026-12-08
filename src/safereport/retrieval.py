@@ -579,6 +579,10 @@ class IndexRegistry:
 
     @classmethod
     def load(cls, index_dir: Path = INDEX_DIR, dense: bool = True) -> IndexRegistry:
+        if not (index_dir / "manifest.json").exists():
+            raise FileNotFoundError(
+                f"{index_dir / 'manifest.json'} is missing; run `safereport build-index` first"
+            )
         manifest = json.loads((index_dir / "manifest.json").read_text())
         model = manifest.get("embedding_model")
         encoder = Encoder(model) if dense and model else None
