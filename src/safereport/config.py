@@ -44,6 +44,13 @@ class ModelSpec(BaseModel):
                 raise ValueError(f"accuracy for {step} must be a share between 0 and 1, got {share}")
         return prior
 
+    @field_validator("prices")
+    @classmethod
+    def _prices(cls, prices: tuple[float, float] | None) -> tuple[float, float] | None:
+        if prices is not None and min(prices) < 0:
+            raise ValueError(f"prices are dollars per million tokens and cannot be negative, got {prices}")
+        return prices
+
     @property
     def is_local(self) -> bool:
         return self.provider == "local"
@@ -65,6 +72,16 @@ class RouterSettings(BaseModel):
     # After a model fails every retry with an outage (server error, timeout, rate limit), the
     # router skips it for this long, so one dead provider does not slow every later call.
     cooldown_seconds: float = Field(default=60.0, ge=0)
+
+    @field_validator("bar")
+    @classmethod
+    def _bars(cls, bar: dict[str, float]) -> dict[str, float]:
+        for level, share in bar.items():
+            if not 0 < share <= 1:
+                raise ValueError(
+                    f"the {level} accuracy bar must be a share above 0 and at most 1, got {share}"
+                )
+        return bar
 
 
 class ModelSettings(BaseModel):

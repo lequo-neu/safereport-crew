@@ -5,7 +5,8 @@ whether to send an inspector or a letter, and helps a plant learn from injuries 
 
 Final project for IE5374 Applied Generative AI, by **Seven Team-5374**: Quoc Hung Le (Kevin),
 Hamad Al Sulaimi, Khoa Tran. Phases 0 to 3 of 4 are built; phase 4 has the Basic checks B1 to
-B8 and the prevention plan; 581 tests pass in the full local offline suite.
+B8 and the prevention plan; 590 tests pass in the full local offline suite (data built, `models`
+extra installed); CI runs the ones that need neither.
 
 | If you want to | Go to |
 |---|---|
@@ -88,8 +89,10 @@ and Google clients) only if you will run `--live`, including the free local Gemm
 `pip install -e ".[dev,embeddings,models]"`.
 
 **2. Download the reports.** OSHA's site blocks scripted downloads, so open
-https://www.osha.gov/severe-injury-reports in a browser, click "Download the full SIR data set"
-and put `January2015toNovember2025.zip` in `data/raw/`. Details in [data/raw/README.md](data/raw/README.md).
+https://www.osha.gov/sites/default/files/January2015toNovember2025.zip in a browser and put the zip
+in `data/raw/`, as it is or unzipped; `build-data` reads either. The "Download the full SIR data set"
+button on https://www.osha.gov/severe-injury-reports now gives the December 2025 release, which the
+build does not read, so every result uses the same data. Details in [data/raw/README.md](data/raw/README.md).
 
 **3. Build the data and indexes** (the eCFR text comes from a public API with no key; the
 embedding model downloads once)
@@ -143,6 +146,11 @@ The first line of every `ask` run says which it is, for example
 server with `google/gemma-4-e4b` loaded (default address `http://localhost:1234/v1`, or set
 `LM_STUDIO_URL`); if it is not running, the run says so and the offline rules answer. Keys are
 read from `.env` (never committed): `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY`.
+
+OpenAI shuts GPT 5 nano down on 11 December 2026 (noted in `config/models.toml`). After that a
+`--live` run that routes a step to it gets an error from OpenAI, and the router falls back to the
+next model in the chain; the offline default is not affected, and the measured results keep the
+model ID they were measured with.
 
 ## How the project meets the five requirements
 
@@ -567,7 +575,7 @@ config/            models.toml (models, prices, router), triage.toml (weights, d
 data/labels/       the answer key, the three reviewers' files and the Category 1 hand check
 eval/results/      every measured number
 docs/              proposal, labelling guide, related products, open issues, AI use, reviews, Falls for staffing (#30), prevention plan (#41)
-tests/             581 tests, offline, no keys
+tests/             590 tests, offline, no keys
 ```
 
 ## For developers

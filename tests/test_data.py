@@ -187,3 +187,23 @@ def test_recoded_groups_are_close_to_the_real_oiics_3_groups():
     assert check["recoded_2023_vs_real_2024"] < 0.10
     trend = store.yearly_trend(Filters(event_group_v3="64")).set_index("year")
     assert trend.loc[2023, "estimated_share"] == 1.0 and trend.loc[2024, "estimated_share"] == 0.0
+
+
+def test_the_zip_from_osha_is_read_without_unzipping(tmp_path: Path):
+    import zipfile
+
+    from safereport.data import read_osha_csv
+
+    csv_path = write_sir_csv(tmp_path / "January2015toNovember2025.csv")
+    with zipfile.ZipFile(tmp_path / "January2015toNovember2025.zip", "w") as archive:
+        archive.write(csv_path, csv_path.name)
+    unzipped = read_osha_csv(csv_path)
+    csv_path.unlink()
+    assert read_osha_csv(csv_path).equals(unzipped)
+
+
+def test_a_missing_download_says_where_to_get_it(tmp_path: Path):
+    from safereport.data import read_osha_csv
+
+    with pytest.raises(FileNotFoundError, match=r"January2015toNovember2025\.zip in a browser"):
+        read_osha_csv(tmp_path / "January2015toNovember2025.csv")

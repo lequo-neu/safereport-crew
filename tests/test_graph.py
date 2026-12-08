@@ -331,3 +331,44 @@ def test_typed_inspector_days_a_person_could_not_mean_are_refused(small_services
     graph.invoke({"request": f"Plan this week's inspections in Texas with {typed} inspector days."}, config)
     out = graph.invoke(Command(resume={"action": "approve"}), config)
     assert why in out["answer"] and f"{small_services.capacity:g}" in out["answer"]
+
+
+def test_the_planner_stops_asking_after_two_answers_it_cannot_act_on(small_services):
+    graph = build_graph(small_services, InMemorySaver())
+    config = run_config()
+    out = graph.invoke({"request": "what is the capital of France"}, config)
+    for _ in range(2):
+        assert out["__interrupt__"][0].value["missing"] == ["request"]
+        out = graph.invoke(Command(resume={"request": "what is the capital of France"}), config)
+    assert "__interrupt__" not in out
+    assert out["answer"].startswith("I can only help with OSHA severe injury reports")
+
+
+def test_a_state_osha_does_not_cover_is_asked_again(small_services):
+    graph = build_graph(small_services, InMemorySaver())
+    config = run_config()
+    out = graph.invoke({"request": "Plan this week's inspections."}, config)
+    out = graph.invoke(Command(resume={"state": "Narnia"}), config)
+    assert out["__interrupt__"][0].value["missing"] == ["state"]
+    out = graph.invoke(Command(resume={"state": "Narnia"}), config)
+    assert "__interrupt__" not in out and "I still do not have the state" in out["answer"]
+
+
+def test_a_narrative_pasted_three_times_is_read_once(small_services):
+    graph = build_graph(small_services, InMemorySaver())
+    once = graph.invoke({"request": JAM}, run_config())
+    thrice = graph.invoke({"request": " ".join([JAM] * 3)}, run_config())
+    assert thrice["request"] == JAM
+    assert thrice["answer"].startswith("_Note: 2 repeated sentences were read once._")
+    assert "1910.147" in once["answer"] and "1910.147" in thrice["answer"]
+
+
+def test_tidy_request_leaves_an_ordinary_request_alone_and_cuts_a_long_one():
+    from safereport.graph import MAX_REQUEST_CHARS, tidy_request
+
+    assert tidy_request(JAM) == (JAM, [])
+    words = " ".join(f"word{i}" for i in range(2_000))
+    cut, notes = tidy_request(words)
+    assert len(cut) <= MAX_REQUEST_CHARS and notes == [
+        f"only the first {MAX_REQUEST_CHARS:,} characters were read"
+    ]

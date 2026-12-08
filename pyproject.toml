@@ -26,6 +26,11 @@ dependencies = [
     "python-docx>=1.1",
     # Parses the eCFR XML without the entity expansion attacks of the standard library parser.
     "defusedxml>=0.7",
+    # Imported directly (chart images in the app, the saved event coder, arrays), so named here
+    # instead of arriving only through pandas, scikit-learn and matplotlib.
+    "numpy>=2",
+    "joblib>=1.4",
+    "pillow>=10",
 ]
 
 [project.optional-dependencies]

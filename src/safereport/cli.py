@@ -163,6 +163,14 @@ def planner_answers(question: dict, given: dict[str, str]) -> dict[str, str]:
     return reply
 
 
+def parse_answers(answers: list[str]) -> dict[str, str]:
+    """`--answer key=value` pairs; a pair without `=` stops with the form to use."""
+    bad = [item for item in answers if "=" not in item]
+    if bad:
+        raise SystemExit(f"--answer takes key=value, for example --answer state=Texas (got {bad[0]!r})")
+    return dict(item.split("=", 1) for item in answers)
+
+
 def ask(request: str, mode: str, approve: bool, answers: list[str], live: bool = False) -> None:
     """Run the crew once on the offline backend and print the answer and the trace.
 
@@ -173,12 +181,12 @@ def ask(request: str, mode: str, approve: bool, answers: list[str], live: bool =
 
     from safereport.graph import build_graph, load_services, run_config, sqlite_checkpointer
 
+    given = parse_answers(answers)
     services = load_services(mode=mode, live=live)
     local = frozenset(m.name for m in services.settings.models if m.is_local)
     print(answering(services.router.backends, live, mode, local))
     graph = build_graph(services, sqlite_checkpointer())
     config = run_config()
-    given = dict(item.split("=", 1) for item in answers)
     out = graph.invoke({"request": request}, config)
     while "__interrupt__" in out:
         question = out["__interrupt__"][0].value
@@ -266,6 +274,14 @@ def main() -> None:
     )
     run.add_argument("--live", action="store_true", help="let models with an API key answer; costs money")
     args = parser.parse_args()
+    try:
+        run_command(args)
+    except FileNotFoundError as missing:
+        # A step of the quick start not run yet: say which, without a traceback.
+        raise SystemExit(f"safereport: {missing}") from None
+
+
+def run_command(args: argparse.Namespace) -> None:
     if args.command == "check":
         check()
     elif args.command == "build-data":

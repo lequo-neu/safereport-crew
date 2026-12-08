@@ -58,9 +58,25 @@ COLUMNS = {
 }
 
 
+def raw_source(path: Path = RAW_CSV) -> Path:
+    """The CSV, or the zip OSHA's download comes in when it was not unzipped."""
+    path = Path(path)
+    if path.exists():
+        return path
+    if path.with_suffix(".zip").exists():
+        return path.with_suffix(".zip")
+    raise FileNotFoundError(
+        f"{path.name} (or {path.with_suffix('.zip').name}) is missing in {path.parent}; download it from "
+        "https://www.osha.gov/sites/default/files/January2015toNovember2025.zip in a browser, see data/raw/README.md"
+    )
+
+
 def read_osha_csv(path: Path = RAW_CSV) -> pd.DataFrame:
-    """OSHA's CSV with clean names and types; every cell is read as text first, then converted."""
-    raw = pd.read_csv(path, dtype=str, keep_default_na=False, encoding_errors="replace")
+    """OSHA's CSV with clean names and types; every cell is read as text first, then converted.
+
+    The zip OSHA serves holds the one CSV, so it is read as it is, without unzipping.
+    """
+    raw = pd.read_csv(raw_source(path), dtype=str, keep_default_na=False, encoding_errors="replace")
     frame = raw.rename(columns=COLUMNS)
     frame["address1"] = raw["Address1"].str.strip()
     frame["address2"] = raw["Address2"].str.strip()
