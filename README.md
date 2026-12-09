@@ -15,6 +15,8 @@ extra installed); CI runs the ones that need neither.
 | understand who it is for and what they need | [Users and their needs](#users-and-their-needs) |
 | see how the agents work together | [How it works](#how-it-works) |
 | check the measured results | [Results](#results) |
+| install and run it on a new machine, with the expected output of each step | [docs/TA_RUN_GUIDE.md](docs/TA_RUN_GUIDE.md) |
+| read the final report or the slides | [report PDF](docs/report/SafeReport_Crew_Report.pdf), [slides PDF](docs/report/SafeReport_Crew_Presentation.pdf) |
 | read the full plan | [docs/PROPOSAL.md](docs/PROPOSAL.md) |
 | see who does what next, and how we work | [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md), [CONTRIBUTING.md](CONTRIBUTING.md) |
 
